@@ -151,27 +151,6 @@ img { max-width: 100%; }
   padding: 0 24px 24px;
 }
 
-.avatar-row {
-  display: flex; justify-content: center;
-  margin-top: -56px;
-}
-
-.avatar {
-  width: 112px; height: 112px;
-  border-radius: var(--avatar-radius);
-  border: 0;
-  padding: 0;
-  background: rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-}
-
-.avatar img {
-  width: 100%; height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  display: block;
-}
-
 /* ---------- username ---------- */
 
 .name-wrap {
@@ -360,7 +339,7 @@ img { max-width: 100%; }
 .social {
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px;
+  width: 28px; height: 28px;
   color: var(--accent);
   transition: transform .3s ease;
 }
@@ -368,7 +347,7 @@ img { max-width: 100%; }
 .social:hover { transform: scale(1.14); }
 
 .social svg {
-  width: 20px; height: 20px;
+  width: 28px; height: 28px;
   fill: var(--accent);
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, .4));
 }
@@ -639,10 +618,6 @@ body.locked { overflow: hidden; }
   .stage { padding: 56px 12px; }
 
   .card-body { padding: 0 16px 18px; }
-
-  .avatar { width: 92px; height: 92px; border-radius: 42px; margin-top: 8px; }
-
-  .avatar-row { margin-top: -46px; }
 
   .name { font-size: 21px; }
 
