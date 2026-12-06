@@ -60,15 +60,18 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  // Static files — with Range support so <audio> seeking works.
+  // Static files — with Range support so <audio> seeking works. Resolve
+  // from public/ first, then repo root, so both layouts serve.
   let path = url.pathname === '/' ? '/index.html' : url.pathname;
   if (path === '/admin') path = '/admin.html';
-  const file = join(process.cwd(), path);
-  if (!file.startsWith(process.cwd()) || !existsSync(file)) {
+  const file = join(process.cwd(), 'public', path.replace(/^\//, ''));
+  const file2 = join(process.cwd(), path);
+  const resolved = existsSync(file) ? file : file2;
+  if (!resolved.startsWith(process.cwd()) || !existsSync(resolved)) {
     res.writeHead(404); return res.end('not found');
   }
-  const buf = readFileSync(file);
-  const ext = extname(file);
+  const buf = readFileSync(resolved);
+  const ext = extname(resolved);
   const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Accept-Ranges': 'bytes',
