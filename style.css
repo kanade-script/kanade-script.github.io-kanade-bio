@@ -1,0 +1,557 @@
+/* Starlight profile — single clean style. No themes / orbit / glitch / cursor. */
+:root {
+  --accent: #ffffff;
+  --accent2: #000000;
+  --bg: #070b16;
+  --text: #f0f0f0; /* Đã sửa: Màu trắng hơn để nổi bật trên input background */
+  --muted: #8b93a8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Courier New', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---------- Background layers ---------- */
+#bg-fallback {
+  position: fixed; inset: 0; z-index: 0;
+  display: none;
+  background:
+    radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.9), transparent 50%),
+    radial-gradient(1px 1px at 34% 68%, rgba(255,255,255,.7), transparent 50%),
+    radial-gradient(2px 2px at 56% 14%, rgba(180,220,255,.8), transparent 50%),
+    radial-gradient(1px 1px at 71% 46%, rgba(255,255,255,.6), transparent 50%),
+    radial-gradient(2px 2px at 85% 78%, rgba(255,215,150,.7), transparent 50%),
+    radial-gradient(1px 1px at 44% 88%, rgba(255,255,255,.5), transparent 50%),
+    linear-gradient(160deg, #05070d 0%, #0b1026 40%, #191040 70%, #05070d 100%);
+}
+#bg-fallback.visible { display: block; }
+
+#background {
+  position: fixed; inset: 0; z-index: 1;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ---------- Start screen ---------- */
+#start-screen {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.55);
+  cursor: pointer;
+}
+#start-screen.hidden { display: none; }
+#start-text { font-size: 20px; letter-spacing: 2px; color: var(--accent); }
+
+/* ---------- Floating music toggle ---------- */
+#music-toggle {
+  position: fixed; top: 18px; right: 18px; z-index: 60;
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.22), transparent 60%),
+    rgba(8, 12, 24, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,.45), inset 0 0 12px rgba(255, 255, 255,.08);
+  transition: transform .15s ease, box-shadow .3s ease, border-color .3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#music-toggle:hover { transform: scale(1.07); }
+#music-toggle:active { transform: scale(.9); }
+#music-toggle .ic-off { display: block; opacity: .85; }
+#music-toggle .eq { display: none; }
+
+/* playing state: animated equalizer bars + cyan glow */
+#music-toggle.playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), 0 4px 20px rgba(0,0,0,.45);
+}
+#music-toggle.playing .ic-off { display: none; }
+#music-toggle.playing .eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+#music-toggle .eq i {
+  width: 3.5px; height: 6px; border-radius: 2px;
+  background: linear-gradient(to top, var(--accent), var(--accent2));
+  animation: eq-bounce 1s ease-in-out infinite;
+}
+#music-toggle .eq i:nth-child(1) { animation-delay: 0s;   animation-duration: .9s; }
+#music-toggle .eq i:nth-child(2) { animation-delay: .15s; animation-duration: 1.1s; }
+#music-toggle .eq i:nth-child(3) { animation-delay: .3s;  animation-duration: .8s; }
+#music-toggle .eq i:nth-child(4) { animation-delay: .45s; animation-duration: 1.2s; }
+@keyframes eq-bounce {
+  0%, 100% { height: 5px; }
+  50%      { height: 17px; }
+}
+
+/* ---------- "Bật nhạc" pill hint next to the toggle ---------- */
+#music-hint {
+  position: fixed; top: 29px; right: 76px; z-index: 60;
+  padding: 6px 12px;
+  font-size: 12px; letter-spacing: 1px;
+  color: var(--accent);
+  background: rgba(8, 12, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: hint-breathe 1.8s ease-in-out infinite;
+  transition: opacity .4s ease;
+}
+#music-hint.hidden { opacity: 0; }
+@keyframes hint-breathe {
+  0%, 100% { opacity: .55; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- Hamburger menu + tabs ---------- */
+#menu-btn {
+  position: fixed; top: 18px; left: 18px; z-index: 60;
+  width: 48px; height: 48px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(8, 12, 24, 0.78);
+  color: var(--accent); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+}
+#menu-btn span { display: block; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
+#menu-nav {
+  position: fixed; top: 74px; left: 18px; z-index: 60;
+  display: flex; flex-direction: column; gap: 6px;
+  background: rgba(8, 12, 24, 0.92); border: 1px solid rgba(255, 255, 255,.35);
+  border-radius: 12px; padding: 8px; min-width: 150px;
+}
+#menu-nav.hidden { display: none; }
+#menu-nav button {
+  background: transparent; border: 0; color: var(--text);
+  font-family: inherit; font-size: 14px; text-align: left;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+#menu-nav button.active, #menu-nav button:hover { background: rgba(255, 255, 255,.15); color: var(--accent); }
+.tab { display: none; }
+.tab.active { display: block; }
+.tab-title { font-size: 18px; letter-spacing: 2px; margin-bottom: 16px; color: var(--accent); }
+.profile-username { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.profile-location { color: var(--muted); font-size: 12px; margin: 8px 0; }
+.presence-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; margin: 8px 0; }
+.presence-row.hidden { display: none; }
+.presence-dot { width: 10px; height: 10px; border-radius: 50%; background: #747f8d; }
+.presence-dot.online { background: #43b581; box-shadow: 0 0 8px #43b581; }
+.presence-dot.idle { background: #faa61a; box-shadow: 0 0 8px #faa61a; }
+.presence-dot.dnd { background: #f04747; box-shadow: 0 0 8px #f04747; }
+.spotify-now { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 10px 0; font-size: 12px; }
+.spotify-now.hidden { display: none; }
+.spotify-now img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+#spotify-song { color: var(--text); }
+#spotify-artist { color: var(--muted); }
+
+/* ---------- Profile card ---------- */
+#profile-block {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+}
+#profile-block.hidden { display: none; }
+
+.profile-container {
+  width: min(520px, 94vw);
+  padding: 36px 30px;
+  text-align: center;
+  background: rgba(10, 14, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 40px rgba(0,0,0,.45);
+}
+
+/* ---------- Avatar + decoration ----------
+   KEY FIX: wrap has NO border-radius clipping (overflow visible) and the
+   decoration img is centered on the avatar at 120% by default — exactly how
+   Discord renders avatar decorations around the PFP. Size is adjustable
+   from the admin panel (decorationScale, applied inline by script.js). */
+.avatar-wrap {
+  position: relative;
+  width: 150px; height: 150px;
+  margin: 0 auto 18px;
+  overflow: visible;              /* never clip the decoration */
+}
+.profile-picture {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--accent);
+  display: block;
+}
+.profile-decoration {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 120%; height: 120%;   /* scale override từ admin: CFG.decorationScale */
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+  display: block;
+}
+
+/* ---------- Text ---------- */
+.profile-name {
+  font-size: 30px;
+  letter-spacing: 2px;
+  min-height: 38px;
+  color: var(--text);
+  text-shadow: 0 0 12px rgba(255, 255, 255,.35);
+}
+.profile-name.glitch { color: var(--accent2); }
+.profile-bio {
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 22px;
+  margin-bottom: 18px;
+}
+.profile-bio.glitch { color: var(--accent2); }
+
+/* ---------- Badges ---------- */
+.badge-group {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 8px; margin-bottom: 16px;
+  min-height: 0;
+}
+.badge-group:empty { display: none; }
+.badge-container { position: relative; }
+.badge {
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: rgba(255,255,255,.06);
+  padding: 3px;
+}
+.badge-container .tooltip {
+  position: absolute; bottom: -22px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px; color: var(--muted);
+  white-space: nowrap;
+  opacity: 0; transition: opacity .2s;
+}
+.badge-container:hover .tooltip { opacity: 1; }
+
+/* ---------- Socials ---------- */
+.social-links {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 14px; margin-bottom: 20px;
+}
+.social-links:empty { display: none; }
+.social-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: rgba(255,255,255,.06);
+  padding: 4px;
+  transition: transform .15s ease, background .15s ease;
+}
+.social-icon:hover { transform: translateY(-3px); background: rgba(255, 255, 255,.18); }
+.social-fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.06);
+  color: var(--accent); font-size: 18px; font-weight: 600;
+  text-decoration: none;
+  transition: transform .15s ease, background .15s ease;
+}
+.social-fallback:hover { transform: translateY(-3px); background: rgba(255,255,255,.18); }
+
+/* ---------- Visitor counter ---------- */
+.visitor-counter {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 13px; color: var(--muted);
+}
+.visitor-label { font-size: 11px; }
+
+/* ---------- Player / skills / projects / share ---------- */
+.player {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255, 255, 255,.25);
+  border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; text-align: left;
+}
+.player.hidden { display: none; }
+#player-toggle {
+  width: 40px; height: 40px; border-radius: 50%; flex: 0 0 40px;
+  border: 1px solid var(--accent); background: rgba(255, 255, 255,.12);
+  color: var(--accent); font-size: 16px; cursor: pointer;
+}
+.player-main { flex: 1; min-width: 0; }
+#player-title { font-size: 13px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+#player-seek { flex: 1; accent-color: var(--accent); cursor: pointer; }
+.audio-error { font-size: 12px; color: #f87171; background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.3); border-radius: 8px; padding: 8px 10px; margin-bottom: 14px; }
+.audio-error.hidden { display: none; }
+/* ---------- Progress bars removed ---------- */
+.skills-list { display: none; }
+.projects-list { display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.project-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255, 255, 255,.25); border-radius: 12px; padding: 14px; }
+.project-head { font-size: 15px; margin-bottom: 6px; }
+.project-status { font-size: 11px; color: #34d399; border: 1px solid rgba(52,211,153,.4); border-radius: 99px; padding: 2px 8px; margin-left: 8px; }
+.project-tag, .project-stats { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.project-feats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.project-feats span { font-size: 11px; background: rgba(255, 255, 255,.12); border: 1px solid rgba(255, 255, 255,.3); border-radius: 99px; padding: 3px 9px; }
+.project-links { display: flex; gap: 12px; margin-top: 8px; }
+.project-links a { color: var(--accent); font-size: 13px; text-decoration: none; }
+.profile-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.share-btn { background: rgba(255, 255, 255,.12); border: 1px solid rgba(255, 255, 255,.4); color: var(--accent); border-radius: 8px; padding: 7px 12px; font-family: inherit; font-size: 12px; cursor: pointer; }
+.toast { margin-top: 10px; font-size: 12px; color: #34d399; }
+.toast.hidden { display: none; }
+.empty-note { color: var(--muted); font-size: 13px; }
+/* ---------- Skills card: Glassmorphism ---------- */
+.skills-card {
+  background: rgba(13, 19, 34, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 30px 24px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 24px rgba(255, 255, 255, 0.03);
+  position: relative;
+  z-index: 1;
+  max-width: 470px;
+  margin: 0 auto;
+}
+.skills-card .tab-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Circular Orbit (Skills tab) ---------- */
+/* The orbit box must be big enough for the WORST-CASE rotation: an item
+   sitting at the bottom of the outer ring needs R + labelHeight below the
+   centre (155 + 43 = 198px), and an item at the side needs R + badgeRadius
+   (155 + 26 = 181px). A 400x400 box gives a 200px half-extent, so both fit. */
+.orbit-wrap {
+  position: relative;
+  width: 400px;
+  height: 400px;
+  margin: 0 auto 28px;
+  z-index: 2;
+}
+.orbit { position: absolute; inset: 0; }
+
+/* Multiple concentric orbit rings */
+.orbit-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+}
+.orbit-ring-inner {
+  width: 190px; height: 190px;
+}
+.orbit-ring-outer {
+  width: 310px; height: 310px;
+}
+
+/* VS Code center icon with glow + label */
+.orbit-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.15), transparent 60%),
+    rgba(13, 19, 34, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 40px rgba(255, 255, 255, 0.35),
+    0 0 80px rgba(255, 255, 255, 0.15),
+    inset 0 0 24px rgba(255, 255, 255, 0.1);
+}
+.orbit-center img {
+  width: 48px; height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.8));
+  margin-bottom: 6px;
+}
+.orbit-center-label {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* Orbit item wrapper — handles the circular motion.
+   NOTE: the wrapper is a 0x0 anchor placed at the exact orbit center, so the
+   animation transform can stay PURE (rotate + translateX) without fighting a
+   `translate(-50%,-50%)` centering rule (animations override transforms). */
+.orbit-item-wrapper {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  transform-origin: center center;
+  animation-name: orbit-spin-outer;
+  animation-duration: var(--orbit-duration, 20s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-delay: var(--orbit-delay, 0s);
+  z-index: 3;
+}
+
+/* Orbit item — upright container: a round badge (icon) + a label BELOW it.
+   The label is a SIBLING of the badge, not inside it, so long names like
+   "JavaScript" can never overflow the circle (that was the overlap bug).
+   Vertical centring uses margins, not transform, so the counter-rotation
+   animation owns `transform` exclusively. */
+.orbit-item {
+  position: absolute;
+  left: 0; top: 0;
+  width: 84px;
+  margin-left: -42px;
+  margin-top: -26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* The rotation pivot MUST be the centre of the BADGE, not the centre of this
+     box. The badge is 52px tall and sits at the very top of this block, while
+     the box is 84x69 (badge + label below it). With the default 50%/50% origin
+     the pivot sat ~8.5px BELOW the badge centre, so the counter-rotation made
+     every icon trace a tiny circle of radius 8.5px — the badges visibly
+     drifted OFF the dashed orbit ring. The badge centre is 26px from the top
+     of this box and horizontally centred, hence `50% 26px`. */
+  transform-origin: 50% 26px;
+  /* Counter-rotation must use the SAME duration AND the SAME phase (delay) as
+     the parent wrapper, otherwise the logo stays tilted instead of upright.
+     Direction must be `normal` (NOT `reverse`): with `reverse` the child's
+     progress becomes (1 - p) and the two rotations no longer cancel out. */
+  animation-name: counter-rotate;
+  animation-duration: var(--orbit-duration, 20s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-delay: var(--orbit-delay, 0s);
+  will-change: transform;
+}
+
+/* The round glass badge that holds the icon only */
+.orbit-badge {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: rgba(13, 19, 34, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 30px rgba(255, 255, 255, 0.3),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.orbit-item img {
+  width: 28px; height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+  transition: transform 0.25s ease;
+}
+.orbit-item-label {
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 1);
+}
+/* Hover scales the icon, not the animated item (an animation on `transform`
+   would override a plain `:hover { transform }` rule). */
+.orbit-item:hover .orbit-badge {
+  box-shadow: 0 0 45px rgba(255, 255, 255, 0.6);
+  z-index: 5;
+}
+.orbit-item:hover img {
+  transform: scale(1.2);
+}
+
+/* Animations — perfectly circular, follows the orbit ring.
+   translateX values MUST equal the ring radius:
+     inner ring 190px diameter -> r = 95px
+     outer ring 310px diameter -> r = 155px
+   The radial gap between the two rings (155 - 95 = 60px) must stay larger
+   than the badge diameter (52px) so the two rings never touch. */
+@keyframes orbit-spin-outer {
+  from { transform: rotate(0deg) translateX(155px); }
+  to   { transform: rotate(360deg) translateX(155px); }
+}
+@keyframes orbit-spin-inner {
+  from { transform: rotate(0deg) translateX(95px); }
+  to   { transform: rotate(360deg) translateX(95px); }
+}
+@keyframes counter-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+
+.orbit-item-wrapper.orbit-outer {
+  animation-name: orbit-spin-outer;
+  animation-duration: var(--orbit-duration, 20s);
+}
+.orbit-item-wrapper.orbit-inner {
+  animation-name: orbit-spin-inner;
+  animation-duration: var(--orbit-duration, 20s);
+}
+/* ---------- QR share modal (zaminhh-style) ---------- */
+.qr-modal {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
+}
+.qr-modal.hidden { display: none; }
+.qr-box { background: #0d1322; border: 1px solid rgba(255, 255, 255,.4); border-radius: 14px; padding: 18px; text-align: center; }
+.qr-box img { width: 200px; height: 200px; border-radius: 10px; background: #fff; padding: 8px; }
+.qr-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 540px) {
+  .profile-container { padding: 28px 18px; }
+  .avatar-wrap { width: 120px; height: 120px; }
+  .profile-name { font-size: 24px; }
+  /* The orbit is a fixed 400px box. `transform: scale()` only shrinks the
+     VISUAL, not the layout box, so the box would still force the card wider
+     than the phone. Fix: centre the oversized box with a negative/auto
+     margin (it overflows equally on both sides) and scale the visual down.
+     400 * 0.72 = 288px, which fits a 320px-wide phone minus card padding. */
+  .orbit-wrap {
+    width: 400px;
+    height: 400px;
+    margin-left: calc(50% - 200px);
+    margin-right: 0;
+    margin-bottom: -20px;
+    transform: scale(0.72);
+    transform-origin: center center;
+  }
+  .skills-card { padding: 24px 16px; overflow: hidden; }
+}
